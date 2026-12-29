@@ -1,0 +1,31 @@
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+
+
+def start_keyboard(is_admin: bool = False) -> InlineKeyboardMarkup:
+    rows = [
+        [InlineKeyboardButton(
+            text="✍️ Kanal uchun post (Majburiy obuna)", callback_data="btn_newpost")],
+        [InlineKeyboardButton(
+            text="🔗 Yo'naltiruvchi post yaratish", callback_data="btn_linkpost")],
+        [
+            InlineKeyboardButton(
+                text="📢 Kanallarim", callback_data="btn_channels"),
+            InlineKeyboardButton(
+                text="➕ Kanal qo'shish", callback_data="btn_add_channel"),
+        ],
+        [
+            InlineKeyboardButton(
+                text="💎 Pro tarif", callback_data="btn_buy"),
+            InlineKeyboardButton(
+                text="📊 Statistika", callback_data="btn_panel"),
+        ],
+    ]
+    if is_admin:
+        rows.append([
+            InlineKeyboardButton(
+                text="👑 Admin panel", callback_data="admin_panel")
+        ])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+__all__ = ["start_keyboard"]

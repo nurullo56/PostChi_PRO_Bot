@@ -1,0 +1,42 @@
+<!doctype html><html lang="uz"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kanal statistikasi</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{color-scheme:light dark}body{font:15px system-ui;max-width:960px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{border:1px solid #8884;border-radius:14px;padding:14px;margin-top:12px;overflow-x:auto}
+.card b{display:block;font-size:26px}select{font:inherit;padding:6px}td,th{padding:6px;text-align:left}
+</style>
+<h2>📊 Kanal statistikasi</h2><select id="sel"></select><div id="kpi" class="grid"></div>
+<div class="card">Obunachilar<canvas id="members"></canvas></div>
+<div class="card">Postlar ko'rishi<canvas id="views"></canvas></div>
+<div class="card">Eng yaxshi soat (Toshkent, o'rtacha ko'rish)<canvas id="hours"></canvas></div>
+<div class="card"><table id="gates"></table></div>
+<script>
+const $ = id => document.getElementById(id), charts = {};
+const get = async url => { const r = await fetch(url); if (!r.ok) { document.body.textContent = "Botda /panel bosing"; throw r.status } return r.json() };
+function draw(id, type, labels, data) {
+  charts[id]?.destroy();
+  charts[id] = new Chart($(id), {type, data:{labels, datasets:[{data, borderColor:"#2AABEE", backgroundColor:"#2AABEE"}]}, options:{plugins:{legend:{display:false}}}});
+}
+async function load() {
+  const d = await get(`/api/channels/${sel.value}`), posts = d.posts.reverse(), m = d.members.reverse();
+  const sum = k => posts.reduce((a, p) => a + p[k], 0), avg = posts.length ? sum("views") / posts.length : 0;
+  const now = m.at(-1)?.members ?? 0;
+  $("kpi").replaceChildren(...[["Obunachi", now], ["O'sish", now - (m[0]?.members ?? 0)], ["O'rtacha ko'rish", Math.round(avg)],
+    ["ERR", now ? (avg / now * 100).toFixed(1) + "%" : "—"], ["Ulashish", sum("forwards")], ["Reaksiya", sum("reactions")]].map(([t, v]) => {
+    const card = document.createElement("div"), b = document.createElement("b");
+    card.className = "card"; b.textContent = v; card.append(t, b); return card }));
+  draw("members", "line", m.map(x => new Date(x.taken_at).toLocaleString()), m.map(x => x.members));
+  draw("views", "bar", posts.map(p => "#" + p.message_id), posts.map(p => p.views));
+  const h = Array.from({length:24}, () => []);
+  posts.forEach(p => h[(new Date(p.posted_at).getUTCHours() + 5) % 24].push(p.views));
+  draw("hours", "bar", h.map((_, i) => i + ":00"), h.map(a => a.length ? a.reduce((x, y) => x + y) / a.length : 0));
+  $("gates").replaceChildren();
+  [["Savol", "Bosgan", "Javob olgan"], ...d.gates.map(g => [g.question.slice(0, 60), g.clicks, g.unlocked])].forEach(row => {
+    const tr = $("gates").insertRow(); row.forEach(v => tr.insertCell().textContent = v) });
+}
+const sel = $("sel");
+get("/api/channels").then(list => { list.forEach(c => sel.add(new Option(c.title, c.id))); sel.onchange = load; if (list.length) load() });
+</script></html>
