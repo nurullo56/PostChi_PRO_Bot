@@ -1,12 +1,16 @@
 <!doctype html><html lang="uz"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kanal statistikasi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-:root{color-scheme:light dark}body{font:15px system-ui;max-width:960px;margin:auto;padding:16px}
+:root{color-scheme:light dark}
+body{font:15px system-ui;max-width:960px;margin:auto;padding:16px;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#111)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.card{border:1px solid #8884;border-radius:14px;padding:14px;margin-top:12px;overflow-x:auto}
-.card b{display:block;font-size:26px}select{font:inherit;padding:6px}td,th{padding:6px;text-align:left}
+.card{border:1px solid var(--tg-theme-hint-color,#8884);border-radius:14px;padding:14px;margin-top:12px;overflow-x:auto;background:var(--tg-theme-secondary-bg-color,transparent)}
+.card b{display:block;font-size:26px}
+select{font:inherit;padding:8px;border-radius:8px;border:1px solid #8884;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#111)}
+td,th{padding:6px;text-align:left}
 </style>
 <h2>📊 Kanal statistikasi</h2><select id="sel"></select><div id="kpi" class="grid"></div>
 <div class="card">Obunachilar<canvas id="members"></canvas></div>
@@ -14,6 +18,12 @@
 <div class="card">Eng yaxshi soat (Toshkent, o'rtacha ko'rish)<canvas id="hours"></canvas></div>
 <div class="card"><table id="gates"></table></div>
 <script>
+if (window.Telegram?.WebApp) {
+  try {
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+  } catch(e) {}
+}
 const $ = id => document.getElementById(id), charts = {};
 const get = async url => { const r = await fetch(url); if (!r.ok) { document.body.textContent = "Botda /panel bosing"; throw r.status } return r.json() };
 function draw(id, type, labels, data) {

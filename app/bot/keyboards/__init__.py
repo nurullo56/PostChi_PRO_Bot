@@ -7,6 +7,7 @@ from app.bot.keyboards.user import (
     finish_link_keyboard,
     finish_options_keyboard,
     my_channels_keyboard,
+    panel_keyboard,
     quick_link_keyboard,
     start_keyboard,
 )
@@ -20,6 +21,7 @@ __all__ = [
     "finish_link_keyboard",
     "finish_options_keyboard",
     "my_channels_keyboard",
+    "panel_keyboard",
     "quick_link_keyboard",
     "start_keyboard",
 ]

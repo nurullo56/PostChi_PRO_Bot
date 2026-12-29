@@ -1,4 +1,4 @@
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
 
 def start_keyboard(is_admin: bool = False) -> InlineKeyboardMarkup:
@@ -28,4 +28,21 @@ def start_keyboard(is_admin: bool = False) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-__all__ = ["start_keyboard"]
+def panel_keyboard(url: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(
+                text="📊 Veb-panelni ochish (WebApp)",
+                web_app=WebAppInfo(url=url),
+            )
+        ],
+        [
+            InlineKeyboardButton(
+                text="🌐 Brauzerda ochish",
+                url=url,
+            )
+        ],
+    ])
+
+
+__all__ = ["start_keyboard", "panel_keyboard"]

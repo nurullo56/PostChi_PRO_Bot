@@ -3,6 +3,7 @@ from aiogram.enums import ChatType
 from aiogram.filters import Command
 from aiogram.types import CallbackQuery, LabeledPrice, Message, PreCheckoutQuery
 
+from app.bot.keyboards.user.common_kb import panel_keyboard
 from app.core.config import Settings
 from app.core.security import sign
 from app.repositories.users_repo import UserRepository
@@ -16,15 +17,18 @@ router.message.filter(F.chat.type == ChatType.PRIVATE)
 async def panel_handler(event: Message | CallbackQuery, settings: Settings) -> None:
     user_id = event.from_user.id
     token = sign(settings.secret, "login", user_id, 600)
+    login_url = f"{settings.web_url}/login?token={token}"
     text = (
-        f"Havola 10 daqiqa amal qiladi, uni ulashmang:\n"
-        f"{settings.web_url}/login?token={token}"
+        "📊 <b>Kanal statistikasi veb-paneli</b>\n\n"
+        "Quyidagi tugma orqali panelni to'g'ridan-to'g'ri Telegram ichida (WebApp) ochishingiz mumkin 👇\n\n"
+        "<i>(Xavfsizlik havolasi 10 daqiqa amal qiladi)</i>"
     )
+    kb = panel_keyboard(login_url)
     if isinstance(event, CallbackQuery):
-        await event.message.answer(text, disable_web_page_preview=True)
+        await event.message.answer(text, reply_markup=kb, parse_mode="HTML")
         await event.answer()
     else:
-        await event.answer(text, disable_web_page_preview=True)
+        await event.answer(text, reply_markup=kb, parse_mode="HTML")
 
 
 @router.message(Command("buy"))
