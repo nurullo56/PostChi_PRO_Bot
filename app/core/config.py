@@ -13,6 +13,7 @@ class Settings:
     web_url: str
     price: int
     support: str
+    gemini_api_key: str = ""
     db_path: str = "Postchi.db"
     free_posts: int = 2
     plan_days: int = 30
@@ -33,4 +34,5 @@ class Settings:
             web_url=os.getenv("WEB_URL", "http://127.0.0.1:8000").rstrip("/"),
             price=int(os.getenv("PRICE_STARS", "150")),
             support=os.getenv("SUPPORT", ""),
+            gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         )

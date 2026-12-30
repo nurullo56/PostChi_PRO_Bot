@@ -17,6 +17,7 @@ Uşbu fayl loyiha tuzilmasi, modullari va ularning aniq vazifalarini saqlaydi.
     - 📄 `app/bot/states/admin/__init__.py` — Admin holatlari eksporti.
   - 📁 `app/bot/states/user/`
     - 📄 `app/bot/states/user/channels_state.py` — Kanal qöşiş FSM holati (`AddChannelState`, `AddChannel`).
+    - 📄 `app/bot/states/user/ai_quiz_state.py` — Gemini AI orqali viktorina yaratish FSM holati (`AIQuizState`, `AIQuiz`).
     - 📄 `app/bot/states/user/posts_state.py` — Yangi viktorina/test posti yaratish FSM holati (`NewPostState`, `NewPost`).
     - 📄 `app/bot/states/user/links_state.py` — Yönaltiruvçi reklamali post yaratish FSM holati (`LinkPostState`, `LinkPost`).
     - 📄 `app/bot/states/user/schedule_state.py` — Rejalashtirilgan post yaratish FSM holati (`ScheduleState`).
@@ -28,6 +29,7 @@ Uşbu fayl loyiha tuzilmasi, modullari va ularning aniq vazifalarini saqlaydi.
     - 📄 `app/bot/keyboards/admin/__init__.py` — Admin klaviaturalari eksporti.
   - 📁 `app/bot/keyboards/user/`
     - 📄 `app/bot/keyboards/user/common_kb.py` — Bosh menyu reply/inline klaviaturasi (`start_keyboard`).
+    - 📄 `app/bot/keyboards/user/ai_quiz_kb.py` — AI mavzulari, preview va tasdiqlash klaviaturalari (`ai_quiz_topics_keyboard`, `build_ai_options_keyboard`, `ai_quiz_confirm_keyboard`).
     - 📄 `app/bot/keyboards/user/channels_kb.py` — Kanallarni tanlash va yangi kanal qo'shish klaviaturalari (`channels_selection_keyboard`, `my_channels_keyboard`).
     - 📄 `app/bot/keyboards/user/posts_kb.py` — Viktorina variantlari, yakunlash va preview klaviaturalari (`build_options_keyboard`, `finish_options_keyboard`, `confirm_publish_keyboard`).
     - 📄 `app/bot/keyboards/user/links_kb.py` — Yo'naltiruvchi post tugmalari, yakunlash va tezkor link qo'llash klaviaturalari (`build_link_keyboard`, `finish_link_keyboard`, `quick_link_keyboard`).
@@ -36,6 +38,7 @@ Uşbu fayl loyiha tuzilmasi, modullari va ularning aniq vazifalarini saqlaydi.
 - 📁 `app/bot/handlers/`
   - 📁 `app/bot/handlers/user/`
     - 📄 `app/bot/handlers/user/start.py` — `/start`, `/cancel` buyruqlari va bosh menyu tugmalari.
+    - 📄 `app/bot/handlers/user/ai_quiz.py` — `/aiquiz` buyrug'i va `btn_aiquiz` orqali Gemini AI bilan avtomatik viktorina yaratish, preview va kanalga tasdiqlab chiqarish.
     - 📄 `app/bot/handlers/user/channels.py` — `/channels` buyrug'i, kanaldan xabar uzatish (forward) yoki @username orqali kanal saqlash va tekshirish.
     - 📄 `app/bot/handlers/user/quiz_posts.py` — `/newpost` viktorina postlari (matn, rasm yoki video bilan), Pop-up Alert javoblari va Preview logikasi.
     - 📄 `app/bot/handlers/user/link_posts.py` — `/linkpost` ko'p tugmali yo'naltiruvchi postlar yaratish va kanaldagi interaktiv callbacklar.
@@ -60,11 +63,13 @@ Uşbu fayl loyiha tuzilmasi, modullari va ularning aniq vazifalarini saqlaydi.
 - 📄 `app/repositories/__init__.py` — Barcha repositorylarni qulay eksport qilish.
 
 ### ⚙️ Fon xizmatlari (`app/services/`)
+- 📄 `app/services/ai_service.py` — Google Gemini AI orqali kanal va mavzu asosida avto-viktorina (savol, variantlar, pop-up alertlar) generatsiya qilish xizmati (`generate_channel_quiz`).
 - 📄 `app/services/scheduler_service.py` — Rejalashtirilgan postlarni vaqtida chiqarish va muddatidan so'ng o'chirish xizmati (`run_scheduler`).
 - 📄 `app/services/analytics_service.py` — Telethon orqali statistikani yig'uvchi fon xizmati (`run_collector`).
 - 📄 `app/services/subscription_service.py` — Foydalanuvchi va botning kanaldagi a'zolik yoki adminlik maqomini tekshirish (`is_admin`, `is_member`).
 - 📄 `app/services/notifier_service.py` — Bot ishga tushganda yoki to'xtatilganda adminlarga avtomatik xabarnoma yuborish xizmati (`notify_bot_status`, `notify_admins`).
 - 📄 `app/services/bot_profile_service.py` — Botning Bio, Description va buyruqlar menyusini Telegram serveriga avtomatik sozlash (`setup_bot_profile`).
+- 📄 `app/services/streaming_service.py` — Telegram Bot API v10.1+ ning `sendMessageDraft` metodi orqali jonli matn oqimi (streaming), "O'ylayapman" (Thinking...) animatsiyasi va Stop tugmasi xizmati (`show_thinking_draft`, `update_message_draft`, `SendMessageDraft`).
 - 📄 `app/services/__init__.py` — Barcha servislar eksporti.
 
 ### 🔒 Yadro sozlamalari (`app/core/`)
@@ -82,4 +87,5 @@ Uşbu fayl loyiha tuzilmasi, modullari va ularning aniq vazifalarini saqlaydi.
 - 📄 `requirements.txt` — Loyiha kutubxonalari ro'yxati.
 - 📄 `run.bat` — Windows muhitida botni ishga tushirish skripti.
 - 📄 `PLAN.md` — Modullashtirish va tizim yangilanishlari hujjati.
+- 📄 `STREAMING_AI_PLAN.md` — Telegram Bot API Streaming va "O'ylayapman" integratsiyasi rejasi.
 - 📄 `README.md` — Loyihani ishga tushirish va sozlash qo'llanmasi.

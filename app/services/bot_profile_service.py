@@ -22,6 +22,8 @@ BOT_DESCRIPTION = (
 BOT_COMMANDS = [
     BotCommand(command="start", description="Botni ishga tushirish va bosh menyu"),
     BotCommand(command="newpost", description="Alert javobli viktorina/test posti yaratish"),
+    BotCommand(command="aiquiz", description="Gemini AI orqali kanalga viktorina yaratish"),
+    BotCommand(command="consult", description="Yangi kanal ochish, nom, logo va post g'oyalari (AI)"),
     BotCommand(command="linkpost", description="Ko'p tugmali yo'naltiruvchi post yaratish"),
     BotCommand(command="channels", description="Mening kanallarim va yangi kanal qo'shish"),
     BotCommand(command="post", description="Postni ma'lum vaqtga rejalashtirish"),

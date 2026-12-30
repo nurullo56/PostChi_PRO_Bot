@@ -6,6 +6,10 @@ def start_keyboard(is_admin: bool = False) -> InlineKeyboardMarkup:
         [InlineKeyboardButton(
             text="✍️ Kanal uchun post (Majburiy obuna)", callback_data="btn_newpost")],
         [InlineKeyboardButton(
+            text="🤖 AI Viktorina (Gemini)", callback_data="btn_aiquiz")],
+        [InlineKeyboardButton(
+            text="💡 Yangi kanal maslahatchisi (Gemini)", callback_data="btn_consult")],
+        [InlineKeyboardButton(
             text="🔗 Yo'naltiruvchi post yaratish", callback_data="btn_linkpost")],
         [
             InlineKeyboardButton(

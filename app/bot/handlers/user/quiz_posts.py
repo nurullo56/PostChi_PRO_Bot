@@ -307,22 +307,44 @@ async def confirm_publish(
     import json
     ref_code = f"{sent.message_id}{secrets.token_hex(4)}"
     question_text = data.get("question") or "Yangi interaktiv post!"
-    buttons_json = json.dumps([{"text": "JAVOBI ✅", "url": post_link}])
+    ref_buttons_data = [{"text": opt["text"], "url": post_link} for opt in options]
+    buttons_json = json.dumps(ref_buttons_data)
     await posts.save_referral_post(ref_code, question_text, buttons_json)
+
+    bot_info = await bot.me()
+    inline_share_code = f"@{bot_info.username} {ref_code}"
 
     await notify_result(
         query,
         f"✅ <b>Post kanalga muvaffaqiyatli joylandi!</b>\n\n"
         f"🔗 <b>Post havolasi:</b> {post_link}\n\n"
         f"📢 <b>Boshqa kanallarga tarqatish uchun yo'naltiruvchi post quyida berildi 👇</b>\n"
-        f"<i>(Odamlar «JAVOBI ✅» tugmasini bossa, to'g'ridan-to'g'ri kanalingizdagi postga o'tib boradi)</i>")
+        f"<i>(Odamlar variantlardan birini bossa, to'g'ridan-to'g'ri kanalingizdagi postga o'tib boradi)</i>\n\n"
+        f"📋 <b>Ulashish kodi:</b> <code>{inline_share_code}</code>\n"
+        f"<i>(Ushbu kodni bosib nusxalang va istalgan guruh yoki kanalga yuborsangiz, xuddi shu post barcha tugmalari bilan chiqadi!)</i>")
 
-    redirect_kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="JAVOBI ✅", url=post_link)],
-        [InlineKeyboardButton(
+    redirect_rows: list[list[InlineKeyboardButton]] = []
+    all_short = all(len(opt.get("text", "")) <= 14 for opt in options)
+    curr_row: list[InlineKeyboardButton] = []
+    for opt in options:
+        btn = InlineKeyboardButton(text=opt["text"], url=post_link)
+        if all_short:
+            curr_row.append(btn)
+            if len(curr_row) == 2:
+                redirect_rows.append(curr_row)
+                curr_row = []
+        else:
+            redirect_rows.append([btn])
+    if curr_row:
+        redirect_rows.append(curr_row)
+
+    redirect_rows.append([
+        InlineKeyboardButton(
             text="🚀 Boshqa kanal/guruhga ulashish",
-            switch_inline_query=ref_code)],
+            switch_inline_query=ref_code,
+        )
     ])
+    redirect_kb = InlineKeyboardMarkup(inline_keyboard=redirect_rows)
 
     if data.get("is_media"):
         await bot.copy_message(
